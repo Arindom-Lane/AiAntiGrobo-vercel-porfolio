@@ -1,28 +1,15 @@
-# Cybernetic Overgrowth Portfolio (Three.js + Vite)
+# Arindom Paul — Minimalist 2D Portfolio
 
-An interactive 3D portfolio website built with **Three.js** and **Vite**, themed in **obsidian dark, neon crimson, and living botanical green**.
+Super-lightweight 2-page portfolio built with pure HTML, CSS, and Vanilla JS (zero heavy 3D frameworks), styled in cement-textured white, architectural red, and deep dark blue-black.
 
-## Features
-- **3D Cybernetic Bust Hero**: Custom-sculpted glossy obsidian dome helmet, glowing crimson temple light curve, translucent red-tinted visor, circular mechanical ear turbines, and rear hydraulic cables.
-- **Minimalist Top Navigation**: Ultra-light wide-tracked navigation bar with a full-screen overlay menu and live `BIO %` indicator.
-- **Scroll Circular Arc + Red & Black Text Spill**: Scrolling curves the robot downward in a circular trajectory while erupting kinetic red-and-black typography directly from its live 3D position.
-- **Bottom-Right Small Companion + Idle 3D Overgrowth**: After dipping at the end of the arc, the robot pops up at the bottom-right corner as a miniature 3D companion. Stop moving your mouse and procedural 3D trees, branches, climbing vines, moss, and 500+ instanced green leaves grow over the robot.
-- **Mouse-Move Clearing**: Sweeping your cursor shakes loose fluttering 3D green leaves and restores the robot's crimson visor glow.
+## Highlights
+- **Page 1**: Exact 2D cybernetic robot portrait + minimalist statement (`Leave AI GENERATED / learn AI ASSISTED`) and ultra-minimal top navigation.
+- **Scroll Transition**: The robot's mouth opens in 2D motion as it curves downward in a circular arc to the bottom right, spilling red-and-black typography directly out of its mouth.
+- **Page 2**: Arindom Paul's super-minimalist portfolio (Projects, Research, Skills, Education, Leadership & Honors). The small 2D robot pops up at the bottom right and progressively grows 2D trees, vines, and green leaves when the mouse stays still—move your cursor to clear them away.
 
-## Local Development
+## Local Development & Vercel Deployment
 ```bash
 npm install
 npm run dev
 ```
-
-## Customize Your Portfolio
-Edit `src/data/portfolio.js` to change your name, role, bio, projects, links, email, and the red/black words spilled during scroll.
-
-## Deploy to Vercel
-1. Push this repository to GitHub (or GitLab / Bitbucket).
-2. Go to [vercel.com/new](https://vercel.com/new), import your repository, and click **Deploy** (`vercel.json` is already preconfigured for Vite).
-3. Or deploy directly from the terminal with:
-   ```bash
-   npx vercel
-   ```
-   and `npx vercel --prod` when ready for production.
+Deploy to Vercel with `npx vercel` (or import your GitHub repo at `vercel.com/new` — `vercel.json` is preconfigured for Vite).

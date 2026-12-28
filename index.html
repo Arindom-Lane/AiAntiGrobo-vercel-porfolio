@@ -5,256 +5,195 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Interactive Three.js portfolio featuring a cybernetic bust, kinetic red-and-black scroll typography, and living 3D botanical overgrowth."
+      content="Arindom Paul — Computer Science & Engineering Portfolio. Leave AI GENERATED, learn AI ASSISTED."
     />
-    <title>KAIRO — Synthetic Portfolio</title>
+    <title>Arindom Paul — Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=JetBrains+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;700&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
-    <!-- Fixed atmospheric glow backdrop -->
-    <div class="ambient-backdrop" aria-hidden="true">
-      <div class="glow-crimson"></div>
-      <div class="glow-emerald" id="ambient-emerald"></div>
-      <div class="grid-overlay"></div>
-    </div>
+    <!-- Subtle architectural cement grain texture across white, red, and deep blue-black -->
+    <div class="cement-grain" aria-hidden="true"></div>
 
-    <!-- Kinetic Red & Black Text Spill 2D Layer -->
+    <!-- Fixed 2D Canvas for Red & Black Text Spilling out of the Robot's Mouth -->
     <canvas id="text-spill-canvas" aria-hidden="true"></canvas>
 
-    <!-- Primary Three.js WebGL Layer (Hero Robot -> Circular Descent -> Bottom-Right Overgrown Companion) -->
-    <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+    <!-- Fixed 2D Articulated Robot Stage (Exact image + 2D hinged jaw + 2D botanical overgrowth) -->
+    <div class="robot-stage" id="robot-stage" aria-hidden="true">
+      <div class="robot-rig" id="robot-rig">
+        <img
+          src="/robot-upper.webp"
+          alt="Cybernetic robot profile"
+          class="robot-layer robot-upper"
+          width="900"
+          height="1350"
+          decoding="async"
+        />
+        <img
+          src="/robot-jaw.webp"
+          alt=""
+          class="robot-layer robot-jaw"
+          id="robot-jaw"
+          width="900"
+          height="1350"
+          decoding="async"
+        />
+        <canvas
+          id="overgrowth-canvas"
+          class="robot-overgrowth"
+          width="340"
+          height="510"
+        ></canvas>
+      </div>
+    </div>
 
-    <!-- Ultra-Minimalist Fixed Top Header -->
+    <!-- Subtle bottom-right status cue when small robot is overgrown -->
+    <div class="overgrowth-note" id="overgrowth-note" aria-live="polite">
+      <span id="overgrowth-note-text">MOVE MOUSE TO CLEAR</span>
+    </div>
+
+    <!-- Super Minimalist Top Navigation -->
     <header class="site-header" id="site-header">
-      <a href="#hero" class="brand-mark">
-        <span class="brand-dot" id="brand-dot"></span>
-        <span class="brand-name" id="brand-name">KAIRO</span>
-        <span class="brand-tag" id="brand-tag">UNIT // 01</span>
-      </a>
+      <a href="#page-1" class="brand">ARINDOM PAUL</a>
 
       <nav class="top-nav" aria-label="Primary navigation">
-        <a href="#work" class="nav-link">WORK</a>
-        <a href="#about" class="nav-link">ABOUT</a>
-        <a href="#lab" class="nav-link">LAB</a>
-        <a href="#contact" class="nav-link">CONTACT</a>
+        <a href="#page-1">01 / FRONT</a>
+        <a href="#page-2">02 / PORTFOLIO</a>
       </nav>
 
-      <div class="header-right">
-        <div class="bio-pill" id="bio-pill" title="Stop moving mouse to let 3D trees & leaves overgrow the robot">
-          <span class="bio-pill-dot" id="bio-pill-dot"></span>
-          <span id="bio-pill-text">BIO 00%</span>
-        </div>
-
-        <button
-          class="menu-toggle"
-          id="menu-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="fullscreen-menu"
-          aria-label="Toggle navigation menu"
-        >
-          <span class="menu-label">MENU</span>
-          <span class="menu-lines" aria-hidden="true">
-            <span></span>
-            <span></span>
-          </span>
-        </button>
-      </div>
+      <button
+        type="button"
+        class="menu-btn"
+        id="menu-btn"
+        aria-expanded="false"
+        aria-controls="menu-drawer"
+        aria-label="Toggle menu"
+      >
+        <span>MENU</span>
+        <span class="menu-icon" aria-hidden="true">
+          <i></i>
+          <i></i>
+        </span>
+      </button>
     </header>
 
-    <!-- Minimalist Full-Screen Overlay Menu -->
-    <div class="fullscreen-menu" id="fullscreen-menu" aria-hidden="true">
-      <div class="fullscreen-menu-inner">
-        <p class="menu-kicker">NAVIGATION // INDEX</p>
-        <ul class="overlay-nav-list">
-          <li><a href="#hero" class="overlay-link"><span>00</span>FRONT</a></li>
-          <li><a href="#work" class="overlay-link"><span>01</span>SELECTED WORK</a></li>
-          <li><a href="#about" class="overlay-link"><span>02</span>ARCHITECTURE & ABOUT</a></li>
-          <li><a href="#lab" class="overlay-link"><span>03</span>OVERGROWTH LAB</a></li>
-          <li><a href="#contact" class="overlay-link"><span>04</span>TRANSMISSION / CONTACT</a></li>
-        </ul>
-        <div class="menu-footer-meta">
-          <span id="menu-location">REMOTE // EARTH-01</span>
-          <a id="menu-email" href="mailto:hello@kairo-studio.dev">hello@kairo-studio.dev</a>
+    <!-- Minimal Overlay Menu -->
+    <div class="menu-drawer" id="menu-drawer" aria-hidden="true">
+      <div class="menu-drawer-inner">
+        <a href="#page-1" class="drawer-link"><span>01</span>FRONT</a>
+        <a href="#page-2" class="drawer-link"><span>02</span>PORTFOLIO</a>
+        <a href="#projects" class="drawer-link"><span>03</span>PROJECTS</a>
+        <a href="#research" class="drawer-link"><span>04</span>RESEARCH</a>
+        <div class="drawer-meta">
+          <a href="mailto:arindom793@gmail.com">arindom793@gmail.com</a>
+          <a href="https://github.com/Arindom-Lane" target="_blank" rel="noreferrer">GitHub</a>
+          <a
+            href="https://linkedin.com/in/arindom-paul-b4b618288"
+            target="_blank"
+            rel="noreferrer"
+            >LinkedIn</a
+          >
         </div>
       </div>
     </div>
 
-    <!-- Bottom-Right Small Companion Status Badge (appears after circular pop-up) -->
-    <aside class="companion-hud" id="companion-hud" aria-live="polite">
-      <div class="companion-hud-row">
-        <span class="companion-dot" id="companion-dot"></span>
-        <span class="companion-status" id="companion-status">UNIT 01 · ACTIVE</span>
+    <!-- =========================================================
+         PAGE 1: FRONT PAGE (EXACT ROBOT + HUGE MINIMALIST STATEMENT)
+         ========================================================= -->
+    <section class="page-one" id="page-1">
+      <!-- Architectural ~30% pigmented cement-red plane -->
+      <div class="cement-red-plane" aria-hidden="true"></div>
+
+      <div class="hero-statement">
+        <h1 class="statement-heading">
+          <span class="stmt-line">
+            <span class="stmt-light">Leave</span>
+            <span class="stmt-dark">AI GENERATED</span>
+          </span>
+          <span class="stmt-line">
+            <span class="stmt-light">learn</span>
+            <span class="stmt-red">AI ASSISTED</span>
+          </span>
+        </h1>
       </div>
-      <p class="companion-hint" id="companion-hint">PAUSE CURSOR TO GROW · MOVE TO CLEAR</p>
-    </aside>
 
-    <!-- Main Scrollable Portfolio Content -->
-    <main class="page-content">
-      <!-- 00: HERO FRONT PAGE -->
-      <section class="hero-section" id="hero">
-        <div class="hero-copy">
-          <p class="eyebrow" id="hero-eyebrow"></p>
-          <h1 class="hero-title" id="hero-title"></h1>
-          <div class="hairline-crimson"></div>
-          <p class="hero-subtitle" id="hero-subtitle"></p>
-          <div class="hero-actions">
-            <a href="#work" class="btn-minimal btn-crimson">EXPLORE WORKS</a>
-            <a href="#lab" class="btn-minimal">OVERGROWTH LAB</a>
-          </div>
-        </div>
+      <div class="scroll-hint" id="scroll-hint">SCROLL ↓</div>
+    </section>
 
-        <div class="scroll-cue" id="scroll-cue">
-          <span class="scroll-cue-line"></span>
-          <span class="scroll-cue-text">SCROLL TO RELEASE</span>
-        </div>
-      </section>
+    <!-- =========================================================
+         PAGE 2: ARINDOM PAUL — SUPER MINIMALISTIC PORTFOLIO
+         ========================================================= -->
+    <main class="page-two" id="page-2">
+      <!-- Architectural red vertical rule -->
+      <div class="page-two-red-bar" aria-hidden="true"></div>
 
-      <!-- 01: CIRCULAR DESCENT & RED/BLACK TEXT SPILL RUNWAY -->
-      <section class="manifesto-section" id="manifesto">
-        <div class="manifesto-inner">
-          <p class="section-index">01 // DECONSTRUCTION</p>
-          <h2 class="manifesto-heading">
-            PRECISION IN <span class="text-crimson">OBSIDIAN</span>.<br />
-            SILENCE RECLAIMED BY <span class="text-emerald">FLORA</span>.
-          </h2>
-          <p class="manifesto-body">
-            As you scroll, the construct arcs downward, spilling its synthetic telemetry into the
-            void before resurfacing in the corner. Leave your cursor still and procedural 3D trees,
-            vines, and leaves begin to overtake the chassis — sweep your mouse to scatter the
-            foliage away.
-          </p>
-        </div>
-      </section>
-
-      <!-- 02: SELECTED WORKS -->
-      <section class="content-section" id="work">
-        <div class="section-header">
-          <div>
-            <p class="section-index">02 // SELECTED WORKS</p>
-            <h2 class="section-title">SYSTEMS & ARTIFACTS</h2>
-          </div>
-          <p class="section-note">CLICK ANY ARTIFACT TO INSPECT ARCHITECTURE</p>
-        </div>
-
-        <div class="projects-grid" id="projects-grid"></div>
-      </section>
-
-      <!-- 03: ABOUT & CAPABILITIES -->
-      <section class="content-section" id="about">
-        <div class="section-header">
-          <div>
-            <p class="section-index">03 // DISCIPLINE</p>
-            <h2 class="section-title">ENGINEERING LIVING INTERFACES</h2>
-          </div>
-        </div>
-
-        <div class="about-layout">
-          <div class="about-statement">
-            <p>
-              I build interactive web experiences where sculptural 3D graphics, tactile physics, and
-              razor-thin minimalist typography operate as one cohesive instrument.
-            </p>
-            <p class="about-secondary">
-              Every project is architected for real-time 60 FPS WebGL fidelity, clean modular code,
-              and instant global edge deployment on Vercel.
+      <div class="portfolio-wrap">
+        <!-- Identity Header -->
+        <section class="cv-header">
+          <div class="cv-id">
+            <p class="kicker">02 / PORTFOLIO</p>
+            <h2 class="cv-name" id="cv-name"></h2>
+            <p class="cv-role">
+              B.Sc. in Computer Science &amp; Engineering, AIUB · CGPA 3.83 / 4.00 · Expected April 2027
             </p>
           </div>
 
-          <div class="capabilities-list" id="capabilities-list"></div>
-        </div>
-      </section>
+          <div class="cv-contact" id="cv-contact"></div>
+        </section>
 
-      <!-- 04: INTERACTIVE THREE.JS OVERGROWTH LAB -->
-      <section class="content-section" id="lab">
-        <div class="section-header">
-          <div>
-            <p class="section-index">04 // REAL-TIME TELEMETRY</p>
-            <h2 class="section-title">BOTANICAL OVERGROWTH LAB</h2>
+        <!-- Projects -->
+        <section class="cv-block" id="projects">
+          <div class="block-head">
+            <span class="block-num">01</span>
+            <h3>PROJECTS</h3>
           </div>
-          <p class="section-note">LIVE THREE.JS SIMULATION RUNNING ON THIS PAGE</p>
-        </div>
+          <div class="entries-list" id="projects-list"></div>
+        </section>
 
-        <div class="lab-panel">
-          <div class="telemetry-grid">
-            <div class="telemetry-card">
-              <span class="telemetry-label">OVERGROWTH</span>
-              <span class="telemetry-value text-emerald" id="stat-overgrowth">0%</span>
+        <!-- Research -->
+        <section class="cv-block cv-block-red" id="research">
+          <div class="block-head">
+            <span class="block-num">02</span>
+            <h3>RESEARCH</h3>
+          </div>
+          <div class="entries-list" id="research-list"></div>
+        </section>
+
+        <!-- Two-Column Footer Grid: Skills + Education / Leadership / Honors -->
+        <section class="cv-split">
+          <div class="cv-block">
+            <div class="block-head">
+              <span class="block-num">03</span>
+              <h3>TECHNICAL SKILLS</h3>
             </div>
-            <div class="telemetry-card">
-              <span class="telemetry-label">3D GREEN LEAVES</span>
-              <span class="telemetry-value" id="stat-leaves">0 / 0</span>
-            </div>
-            <div class="telemetry-card">
-              <span class="telemetry-label">CURSOR IDLE</span>
-              <span class="telemetry-value" id="stat-idle">0.0s</span>
-            </div>
-            <div class="telemetry-card">
-              <span class="telemetry-label">RENDER RATE</span>
-              <span class="telemetry-value text-crimson" id="stat-fps">60 FPS</span>
-            </div>
+            <div class="skills-list" id="skills-list"></div>
           </div>
 
-          <div class="lab-controls">
-            <button type="button" class="btn-minimal btn-emerald" id="btn-grow-demo">
-              TRIGGER OVERGROWTH
-            </button>
-            <button type="button" class="btn-minimal btn-crimson" id="btn-clear-demo">
-              CLEAR OVERGROWTH
-            </button>
-            <button type="button" class="btn-minimal" id="btn-spill-demo">
-              BURST RED/BLACK TEXT
-            </button>
+          <div class="cv-block">
+            <div class="block-head">
+              <span class="block-num">04</span>
+              <h3>EDUCATION</h3>
+            </div>
+            <div class="edu-list" id="edu-list"></div>
+
+            <div class="block-head sub-head">
+              <span class="block-num">05</span>
+              <h3>LEADERSHIP &amp; HONORS</h3>
+            </div>
+            <div id="leadership-honors"></div>
           </div>
+        </section>
 
-          <p class="lab-caption">
-            Tip: Leave your mouse completely still for 1.5 seconds to watch 3D wooden branches,
-            climbing vines, and hundreds of green leaves overtake the bottom-right robot — then
-            sweep your cursor across the screen to shake the leaves loose.
-          </p>
-        </div>
-      </section>
-
-      <!-- 05: CONTACT & FOOTER -->
-      <section class="contact-section" id="contact">
-        <p class="section-index">05 // TRANSMISSION</p>
-        <h2 class="contact-heading">INITIATE A COLLABORATION</h2>
-        <a href="mailto:hello@kairo-studio.dev" class="contact-email" id="contact-email">
-          hello@kairo-studio.dev
-        </a>
-
-        <footer class="site-footer">
-          <div class="social-links" id="social-links"></div>
-          <p class="copyright">© 2026 KAIRO · BUILT WITH THREE.JS & DEPLOYED ON VERCEL</p>
+        <footer class="cv-footer">
+          <span>ARINDOM PAUL · MOTIJHEEL, DHAKA</span>
+          <span>LEAVE AI GENERATED — LEARN AI ASSISTED</span>
         </footer>
-      </section>
-    </main>
-
-    <!-- Project Inspection Modal -->
-    <div class="project-modal" id="project-modal" aria-hidden="true" role="dialog" aria-modal="true">
-      <div class="project-modal-backdrop" id="modal-backdrop"></div>
-      <div class="project-modal-card">
-        <div class="modal-top">
-          <span class="modal-id" id="modal-id">01</span>
-          <button type="button" class="modal-close" id="modal-close" aria-label="Close modal">
-            CLOSE [ESC]
-          </button>
-        </div>
-        <h3 class="modal-title" id="modal-title"></h3>
-        <p class="modal-category" id="modal-category"></p>
-        <div class="hairline-crimson"></div>
-        <p class="modal-details" id="modal-details"></p>
-        <div class="modal-meta">
-          <div class="modal-stack" id="modal-stack"></div>
-          <span class="modal-metrics" id="modal-metrics"></span>
-        </div>
       </div>
-    </div>
+    </main>
 
     <script type="module" src="/src/main.js"></script>
   </body>
