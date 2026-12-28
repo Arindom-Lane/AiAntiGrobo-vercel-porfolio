@@ -16,44 +16,55 @@
     />
   </head>
   <body>
-    <!-- Subtle architectural cement grain texture across white, red, and deep blue-black -->
+    <!-- Procedural concrete / cement grain texture across white, red & deep blue-black -->
     <div class="cement-grain" aria-hidden="true"></div>
 
-    <!-- Fixed 2D Canvas for Red & Black Text Spilling out of the Robot's Mouth -->
+    <!-- Fixed 2D Canvas: Red & Black Text Spilling out of the Robot's Open Fanged Mouth -->
     <canvas id="text-spill-canvas" aria-hidden="true"></canvas>
 
-    <!-- Fixed 2D Articulated Robot Stage (Exact image + 2D hinged jaw + 2D botanical overgrowth) -->
+    <!-- Fixed 2D Illustrated Robot Rig (2D anime torso + moving 2D head with closed & screaming open mouth) -->
     <div class="robot-stage" id="robot-stage" aria-hidden="true">
       <div class="robot-rig" id="robot-rig">
         <img
-          src="/robot-upper.webp"
-          alt="Cybernetic robot profile"
-          class="robot-layer robot-upper"
-          width="900"
-          height="1350"
+          src="/robot-2d-torso.webp"
+          alt="2D illustrated cybernetic robot torso"
+          class="robot-layer robot-torso"
+          width="768"
+          height="1024"
           decoding="async"
         />
-        <img
-          src="/robot-jaw.webp"
-          alt=""
-          class="robot-layer robot-jaw"
-          id="robot-jaw"
-          width="900"
-          height="1350"
-          decoding="async"
-        />
-        <canvas
-          id="overgrowth-canvas"
-          class="robot-overgrowth"
-          width="340"
-          height="510"
-        ></canvas>
+        <div class="robot-head-pivot" id="robot-head-pivot">
+          <img
+            src="/robot-2d-head-closed.webp"
+            alt="2D illustrated cybernetic robot head"
+            class="robot-layer robot-head-closed"
+            id="robot-head-closed"
+            width="768"
+            height="1024"
+            decoding="async"
+          />
+          <img
+            src="/robot-2d-head-open.webp"
+            alt=""
+            class="robot-layer robot-head-open"
+            id="robot-head-open"
+            width="768"
+            height="1024"
+            decoding="async"
+          />
+        </div>
       </div>
     </div>
 
-    <!-- Subtle bottom-right status cue when small robot is overgrown -->
+    <!-- Full-Viewport Real-Textured Botanical Overgrowth + Pixelated Red Flowers -->
+    <canvas id="overgrowth-canvas" aria-hidden="true"></canvas>
+
+    <!-- Top-most 2D Sci-Fi Circular Wiper Cursor & Robot Laser Beam Canvas -->
+    <canvas id="wiper-laser-canvas" aria-hidden="true"></canvas>
+
+    <!-- Compact bottom-right interaction cue when overgrowth spreads -->
     <div class="overgrowth-note" id="overgrowth-note" aria-live="polite">
-      <span id="overgrowth-note-text">MOVE MOUSE TO CLEAR</span>
+      <span id="overgrowth-note-text">WIPE OR CLICK TO LASER</span>
     </div>
 
     <!-- Super Minimalist Top Navigation -->
@@ -102,7 +113,7 @@
     </div>
 
     <!-- =========================================================
-         PAGE 1: FRONT PAGE (EXACT ROBOT + HUGE MINIMALIST STATEMENT)
+         PAGE 1: FRONT PAGE (2D ILLUSTRATED ROBOT + HUGE MINIMALIST STATEMENT)
          ========================================================= -->
     <section class="page-one" id="page-1">
       <!-- Architectural ~30% pigmented cement-red plane -->

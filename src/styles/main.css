@@ -1,6 +1,6 @@
 /* =========================================================
    STRICT PALETTE & ARCHITECTURAL CEMENT TEXTURE
-   - ~60% Raw Cement White (#eceae4 / #f5f4f0)
+   - ~60% Raw Cement White (#eae8e2 / #f4f3ef)
    - ~30% Cement Architectural Red (#c4162a) + Stark White
    - ~10% Deep Dark Blue-Black (#0b111d)
    ========================================================= */
@@ -11,7 +11,6 @@
   --deep-navy: #0b111d;
   --deep-navy-muted: rgba(11, 17, 29, 0.62);
   --hairline: rgba(11, 17, 29, 0.14);
-  --hairline-red: rgba(196, 22, 42, 0.35);
 
   --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
@@ -46,6 +45,16 @@ body {
   line-height: 1.55;
 }
 
+/* Replace system cursor on desktop with our custom Sci-Fi Circular Wiper */
+@media (pointer: fine) {
+  html,
+  body,
+  a,
+  button {
+    cursor: none !important;
+  }
+}
+
 ::selection {
   background: var(--cement-red);
   color: var(--cement-light);
@@ -53,12 +62,11 @@ body {
 
 /* =========================================================
    LIGHTWEIGHT PROCEDURAL CEMENT TEXTURE OVERLAY
-   Applies authentic concrete mineral grain across white, red & navy-black
    ========================================================= */
 .cement-grain {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 88;
   pointer-events: none;
   opacity: 0.24;
   mix-blend-mode: multiply;
@@ -67,7 +75,7 @@ body {
 }
 
 /* =========================================================
-   2D TEXT SPILL CANVAS & 2D ROBOT LAYER
+   FIXED 2D CANVAS & 2D ILLUSTRATED ROBOT LAYERS
    ========================================================= */
 #text-spill-canvas {
   position: fixed;
@@ -90,8 +98,9 @@ body {
 
 .robot-rig {
   position: relative;
-  width: var(--robot-base-w, 520px);
-  aspect-ratio: 2 / 3;
+  width: var(--robot-base-w, 510px);
+  /* Exact 768x1024 (3:4) aspect ratio of the 2D anime illustration */
+  aspect-ratio: 3 / 4;
 }
 
 .robot-layer {
@@ -104,34 +113,48 @@ body {
   -webkit-user-drag: none;
 }
 
-.robot-jaw {
-  /* Exact anatomical jaw hinge pivot matching 1333x2000 -> 900x1350 asset */
-  transform-origin: 33.38% 45.8%;
+.robot-head-pivot {
+  position: absolute;
+  inset: 0;
+  /* Pivots cleanly at the black mechanical neck collar joint so the 2D head moves up & down */
+  transform-origin: 57% 54%;
   will-change: transform;
 }
 
-.robot-overgrowth {
-  position: absolute;
-  /* Extra headroom above the helmet so 2D trees & leaves can branch upward cleanly */
-  top: -12%;
-  left: -10%;
-  width: 120%;
-  height: 118%;
+.robot-head-open {
+  opacity: 0;
+}
+
+#overgrowth-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 28;
+  pointer-events: none;
+}
+
+#wiper-laser-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 95;
   pointer-events: none;
 }
 
 .overgrowth-note {
   position: fixed;
-  right: 22px;
+  right: 20px;
   bottom: 10px;
-  z-index: 30;
+  z-index: 40;
   pointer-events: none;
-  max-width: 170px;
+  max-width: 196px;
   text-align: right;
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 400;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: var(--deep-navy);
   background: rgba(244, 243, 239, 0.92);
   border: 1px solid var(--hairline);
@@ -205,7 +228,6 @@ body {
   gap: 10px;
   background: transparent;
   border: none;
-  cursor: pointer;
   color: var(--deep-navy);
   font-family: var(--font-body);
   font-weight: 300;
@@ -325,7 +347,6 @@ body {
   border-bottom: 1px solid var(--hairline);
 }
 
-/* Architectural ~30% cement-red accent field framing the composition */
 .cement-red-plane {
   position: absolute;
   right: 0;
@@ -400,7 +421,6 @@ body {
   padding: 108px clamp(24px, 22vw, 270px) 84px clamp(24px, 5vw, 72px);
 }
 
-/* Crisp architectural red vertical structural band on left edge */
 .page-two-red-bar {
   position: absolute;
   left: 0;
@@ -472,7 +492,6 @@ body {
   color: var(--cement-red);
 }
 
-/* Portfolio Blocks */
 .cv-block {
   margin-bottom: 52px;
 }
@@ -510,7 +529,6 @@ body {
   color: var(--deep-navy);
 }
 
-/* Project & Research Entries */
 .entries-list {
   display: flex;
   flex-direction: column;
@@ -581,7 +599,6 @@ body {
   color: var(--cement-red);
 }
 
-/* Split Lower Grid */
 .cv-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -691,7 +708,6 @@ body {
   font-weight: 700;
 }
 
-/* Minimal Footer */
 .cv-footer {
   margin-top: 32px;
   padding-top: 20px;
@@ -707,9 +723,6 @@ body {
   color: var(--deep-navy-muted);
 }
 
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
 @media (max-width: 900px) {
   .top-nav {
     display: none;
