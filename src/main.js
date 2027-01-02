@@ -1,419 +1,540 @@
 import './styles/main.css';
 import { portfolioData } from './data/portfolio.js';
-import { TextSpillCanvas } from './effects/TextSpillCanvas.js';
-import { PageOvergrowth2D } from './effects/PageOvergrowth2D.js';
-import { SciFiWiperAndLaser } from './effects/SciFiWiperAndLaser.js';
+import { TangerineGame2D } from './game/TangerineGame2D.js';
+import { RobotMouthPopup } from './components/RobotMouthPopup.js';
+import { TangerinaWaterfall } from './effects/TangerinaWaterfall.js';
+import { soundFx } from './game/soundEffects.js';
 
-// =========================================================
-// 1. RENDER ARINDOM PAUL'S PORTFOLIO CONTENT (PAGE 2)
-// =========================================================
-function renderPortfolio() {
-  document.getElementById('cv-name').textContent = portfolioData.name;
+// =========================================================================
+// 1. STATE & DOM REFERENCES
+// =========================================================================
+let totalScore = 0;
+let peeledTangerinas = 0;
+let isPortfolioUnlocked = false;
+let statusTimeout = null;
+let autoUnlockTimer = null;
 
-  document.getElementById('cv-contact').innerHTML = `
-    <span>${portfolioData.location}</span>
-    <a href="mailto:${portfolioData.email}">${portfolioData.email}</a>
-    <span>${portfolioData.phone}</span>
-    <a href="${portfolioData.github}" target="_blank" rel="noreferrer">${portfolioData.githubLabel}</a>
-    <a href="${portfolioData.linkedin}" target="_blank" rel="noreferrer">${portfolioData.linkedinLabel}</a>
+const siteNav = document.getElementById('site-nav');
+const mobileNavBtn = document.getElementById('mobile-nav-btn');
+const mobileDrawer = document.getElementById('mobile-drawer');
+const mobileDrawerLinks = document.getElementById('mobile-drawer-links');
+const navStatusBar = document.getElementById('nav-status-bar');
+const scoreReadout = document.getElementById('score-readout');
+const scoreValueEl = document.getElementById('score-value');
+const tangerinaCountEl = document.getElementById('tangerina-count');
+const footerScoreEl = document.getElementById('footer-score');
+const soundToggleBtn = document.getElementById('sound-toggle');
+
+const tangerinaCanvas = document.getElementById('tangerina-canvas');
+const deskProgressFill = document.getElementById('desk-progress-fill');
+const scoreBurstEl = document.getElementById('score-burst');
+const portfolioBody = document.getElementById('portfolio-body');
+
+// =========================================================================
+// 2. PRE-UNLOCK SCROLL GUARD + 7-SECOND AUTOMATIC FALLBACK UNLOCK
+//    - Unlocks INSTANTLY the moment the user even touches the tangerina!
+//    - Also unlocks AUTOMATICALLY after 7 seconds if the user stays idle.
+// =========================================================================
+window.addEventListener(
+  'wheel',
+  (e) => {
+    if (!isPortfolioUnlocked && e.deltaY > 8) {
+      e.preventDefault();
+      window.scrollTo(0, 0);
+    }
+  },
+  { passive: false }
+);
+
+window.addEventListener('scroll', () => {
+  if (!isPortfolioUnlocked && window.scrollY > 0) {
+    window.scrollTo(0, 0);
+  }
+});
+
+autoUnlockTimer = setTimeout(() => {
+  unlockPortfolioSections('auto');
+}, 7000);
+
+// =========================================================================
+// 3. RENDER MERGED PORTFOLIO CONTENT
+// =========================================================================
+function externalArrowSvg() {
+  return `<svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9"/></svg>`;
+}
+
+function renderPortfolioContent() {
+  document.getElementById('about-roles').textContent = portfolioData.roles.join(' · ');
+  document.getElementById('about-bio').innerHTML = portfolioData.welcomeBio;
+
+  document.getElementById('about-links').innerHTML = `
+    <a class="inline-link" href="mailto:${portfolioData.email}">${portfolioData.email}</a>
+    <a class="inline-link" href="${portfolioData.githubPrimary.url}" target="_blank" rel="noreferrer">${portfolioData.githubPrimary.label}</a>
+    <a class="inline-link" href="${portfolioData.linkedin.url}" target="_blank" rel="noreferrer">LinkedIn</a>
+    <a class="inline-link" href="${portfolioData.deviantart.url}" target="_blank" rel="noreferrer">DeviantArt</a>
   `;
-
-  document.getElementById('projects-list').innerHTML = portfolioData.projects
-    .map(
-      (p) => `
-      <article class="entry">
-        <div class="entry-top">
-          <h4 class="entry-title">${p.title}</h4>
-          <span class="entry-meta">${p.meta}</span>
-        </div>
-        <p class="entry-stack">${p.stack}</p>
-        <ul class="entry-points">
-          ${p.points.map((pt) => `<li>${pt}</li>`).join('')}
-        </ul>
-      </article>
-    `
-    )
-    .join('');
-
-  document.getElementById('research-list').innerHTML = portfolioData.research
-    .map(
-      (r) => `
-      <article class="entry">
-        <div class="entry-top">
-          <h4 class="entry-title">${r.title}</h4>
-          <span class="entry-meta">${r.status}</span>
-        </div>
-        <p class="entry-stack">${r.stack}</p>
-        <ul class="entry-points">
-          ${r.points.map((pt) => `<li>${pt}</li>`).join('')}
-        </ul>
-      </article>
-    `
-    )
-    .join('');
 
   document.getElementById('skills-list').innerHTML = portfolioData.skills
     .map(
       (s) => `
-      <div class="skill-row">
-        <h4>${s.group}</h4>
-        <p>${s.items}</p>
+      <div class="index-row skill-row">
+        <h3 class="skill-group">${s.group}</h3>
+        <p class="skill-items">${s.items.join(' · ')}</p>
       </div>
     `
     )
     .join('');
 
-  document.getElementById('edu-list').innerHTML = portfolioData.education
+  document.getElementById('education-list').innerHTML = portfolioData.education
     .map(
-      (e) => `
-      <div class="edu-item">
-        <div class="edu-item-top">
-          <span class="edu-school">${e.school}</span>
-          <span class="edu-period">${e.period}</span>
+      (edu, idx) => `
+      <article class="index-row edu-row">
+        <div>
+          <h3 class="edu-school">${edu.school}</h3>
+          <p class="edu-degree"><strong>${edu.degree}</strong> — ${edu.place}</p>
         </div>
-        <p class="edu-degree">${e.degree}</p>
-      </div>
+        <div class="edu-meta-col">
+          <span>${edu.period}</span>
+          <span class="edu-metric">${edu.metric}</span>
+        </div>
+        ${
+          edu.url || edu.image
+            ? `<div class="edu-extras">
+                ${
+                  edu.url
+                    ? `<a class="inline-link" href="${edu.url}" target="_blank" rel="noreferrer">${edu.urlLabel} ${externalArrowSvg()}</a>`
+                    : ''
+                }
+                ${
+                  edu.image
+                    ? `<button type="button" class="text-action-btn edu-thumb-toggle" data-edu-idx="${idx}" aria-expanded="false">View campus photo</button>`
+                    : ''
+                }
+              </div>`
+            : ''
+        }
+        ${
+          edu.image
+            ? `<div class="edu-photo-drawer" id="edu-photo-${idx}" hidden>
+                <img src="${edu.image}" alt="${edu.imageAlt}" class="editorial-img" loading="lazy" />
+              </div>`
+            : ''
+        }
+      </article>
     `
     )
     .join('');
 
-  document.getElementById('leadership-honors').innerHTML = `
-    <div>
+  document.querySelectorAll('.edu-thumb-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = btn.getAttribute('data-edu-idx');
+      const drawer = document.getElementById(`edu-photo-${idx}`);
+      const isOpen = !drawer.hidden;
+      drawer.hidden = isOpen;
+      btn.setAttribute('aria-expanded', String(!isOpen));
+      btn.textContent = isOpen ? 'View campus photo' : 'Hide campus photo';
+    });
+  });
+
+  document.getElementById('leadership-block').innerHTML = `
+    <div class="lead-header">
       <span class="lead-role">${portfolioData.leadership.role}</span>
       <span class="lead-period">${portfolioData.leadership.period}</span>
-      <p class="lead-summary">${portfolioData.leadership.summary}</p>
     </div>
-    <ul class="honors-list">
-      ${portfolioData.honors.map((h) => `<li>${h}</li>`).join('')}
-    </ul>
+    <p class="lead-summary">${portfolioData.leadership.summary}</p>
   `;
+
+  document.getElementById('honors-list').innerHTML = portfolioData.honors
+    .map((h) => `<li>${h}</li>`)
+    .join('');
+
+  document.getElementById('projects-list').innerHTML = portfolioData.projects
+    .map((p) => {
+      const linksHtml = p.links.length
+        ? `<div class="project-links">
+            ${p.links
+              .map(
+                (l) =>
+                  `<a class="inline-link" href="${l.url}" target="_blank" rel="noreferrer">${l.label} ${externalArrowSvg()}</a>`
+              )
+              .join('')}
+          </div>`
+        : '';
+
+      const galleryHtml = p.gallery.length
+        ? `<div class="project-gallery" data-project-gallery="${p.id}">
+            <div class="gallery-stage">
+              <img
+                src="${p.gallery[0].src}"
+                alt="${p.title} — ${p.gallery[0].caption}"
+                class="gallery-img"
+                data-gallery-img="${p.id}"
+                loading="lazy"
+              />
+            </div>
+            <div class="gallery-controls">
+              <p class="gallery-caption" data-gallery-caption="${p.id}">${p.gallery[0].caption}</p>
+              ${
+                p.gallery.length > 1
+                  ? `<div class="gallery-nav" role="tablist" aria-label="${p.title} screenshots">
+                      ${p.gallery
+                        .map(
+                          (g, gi) =>
+                            `<button type="button" class="gallery-step-btn ${gi === 0 ? 'is-active' : ''}" data-gallery-id="${p.id}" data-slide-idx="${gi}" aria-selected="${gi === 0 ? 'true' : 'false'}">${gi + 1} / ${p.gallery.length}</button>`
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+            </div>
+          </div>`
+        : '';
+
+      return `
+        <article class="index-row project-row">
+          <div>
+            <h3 class="project-title">${p.title}</h3>
+            <div class="project-meta-line">
+              <span>${p.category}</span>
+              <span>·</span>
+              <span>${p.meta}</span>
+            </div>
+            <p class="project-stack">${p.stack.join(' · ')}</p>
+            ${linksHtml}
+          </div>
+          <div>
+            <p class="project-summary">${p.summary}</p>
+            <ul class="project-points">
+              ${p.points.map((pt) => `<li>${pt}</li>`).join('')}
+            </ul>
+            ${galleryHtml}
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  document.querySelectorAll('.gallery-step-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pid = btn.getAttribute('data-gallery-id');
+      const idx = Number(btn.getAttribute('data-slide-idx'));
+      const proj = portfolioData.projects.find((item) => item.id === pid);
+      if (!proj || !proj.gallery[idx]) return;
+
+      const img = document.querySelector(`[data-gallery-img="${pid}"]`);
+      const cap = document.querySelector(`[data-gallery-caption="${pid}"]`);
+      img.src = proj.gallery[idx].src;
+      img.alt = `${proj.title} — ${proj.gallery[idx].caption}`;
+      cap.textContent = proj.gallery[idx].caption;
+
+      document.querySelectorAll(`.gallery-step-btn[data-gallery-id="${pid}"]`).forEach((b, bi) => {
+        b.classList.toggle('is-active', bi === idx);
+        b.setAttribute('aria-selected', String(bi === idx));
+      });
+    });
+  });
+
+  document.getElementById('research-list').innerHTML = portfolioData.research
+    .map(
+      (r) => `
+      <article class="research-entry">
+        <h3 class="research-title">${r.title}</h3>
+        <p class="research-status">${r.status}</p>
+        <p class="research-stack">${r.stack}</p>
+        <div class="research-metrics">
+          ${r.metrics
+            .map(
+              (m) => `
+            <div>
+              <span class="metric-val">${m.value}</span>
+              <span class="metric-lbl">${m.label}</span>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+        <ul class="project-points">
+          ${r.points.map((pt) => `<li>${pt}</li>`).join('')}
+        </ul>
+        ${
+          r.link
+            ? `<p style="margin: 1rem 0 0;"><a class="inline-link" href="${r.link.url}" target="_blank" rel="noreferrer"><strong>${r.link.label}</strong> ${externalArrowSvg()}</a></p>`
+            : ''
+        }
+      </article>
+    `
+    )
+    .join('');
+
+  document.getElementById('websites-list').innerHTML = portfolioData.websites
+    .map(
+      (w) => `
+      <a class="index-row website-row" href="${w.url}" target="_blank" rel="noreferrer">
+        <div>
+          <span class="website-name">${w.name}</span>
+          <span class="website-kind">${w.kind}</span>
+        </div>
+        <p class="website-desc">${w.description}</p>
+        <span class="website-url">${w.displayUrl} ${externalArrowSvg()}</span>
+      </a>
+    `
+    )
+    .join('');
+
+  document.getElementById('contact-details').innerHTML = `
+    <div class="index-row contact-row">
+      <span class="contact-key">Email</span>
+      <span class="contact-val"><a class="inline-link" href="mailto:${portfolioData.email}">${portfolioData.email}</a></span>
+    </div>
+    <div class="index-row contact-row">
+      <span class="contact-key">Mobile</span>
+      <span class="contact-val"><a class="inline-link" href="tel:${portfolioData.phone.replace(/\s+/g, '')}">${portfolioData.phone}</a></span>
+    </div>
+    <div class="index-row contact-row">
+      <span class="contact-key">Location</span>
+      <span class="contact-val">${portfolioData.location}</span>
+    </div>
+    <div class="index-row contact-row">
+      <span class="contact-key">GitHub</span>
+      <span class="contact-val">
+        <a class="inline-link" href="${portfolioData.githubPrimary.url}" target="_blank" rel="noreferrer">${portfolioData.githubPrimary.label}</a>
+        ·
+        <a class="inline-link" href="${portfolioData.githubArchive.url}" target="_blank" rel="noreferrer">${portfolioData.githubArchive.label}</a>
+      </span>
+    </div>
+    <div class="index-row contact-row">
+      <span class="contact-key">Socials</span>
+      <span class="contact-val">
+        <a class="inline-link" href="${portfolioData.linkedin.url}" target="_blank" rel="noreferrer">LinkedIn</a>
+        ·
+        <a class="inline-link" href="${portfolioData.deviantart.url}" target="_blank" rel="noreferrer">DeviantArt</a>
+        ·
+        <a class="inline-link" href="${portfolioData.youtube.url}" target="_blank" rel="noreferrer">YouTube</a>
+      </span>
+    </div>
+  `;
+
+  const gformBtn = document.getElementById('toggle-gform-btn');
+  const gformWrap = document.getElementById('gform-wrap');
+  const gformIframe = document.getElementById('gform-iframe');
+  gformBtn.addEventListener('click', () => {
+    const opening = gformWrap.hidden;
+    if (opening && !gformIframe.src) {
+      gformIframe.src = portfolioData.googleFormEmbed;
+    }
+    gformWrap.hidden = !opening;
+    gformBtn.setAttribute('aria-expanded', String(opening));
+    gformBtn.textContent = opening ? 'Close embedded form' : 'Open embedded Google Form';
+  });
 }
 
-renderPortfolio();
+renderPortfolioContent();
 
-// =========================================================
-// 2. 2D ANIME ROBOT RIG, FULL-PAGE OVERGROWTH, SCI-FI WIPER & LASER BURN
-// =========================================================
-const robotStage = document.getElementById('robot-stage');
-const robotRig = document.getElementById('robot-rig');
-const robotHeadPivot = document.getElementById('robot-head-pivot');
-const headClosedEl = document.getElementById('robot-head-closed');
-const headOpenEl = document.getElementById('robot-head-open');
-const spillCanvas = document.getElementById('text-spill-canvas');
-const overgrowthCanvas = document.getElementById('overgrowth-canvas');
-const wiperLaserCanvas = document.getElementById('wiper-laser-canvas');
-const overgrowthNote = document.getElementById('overgrowth-note');
-const overgrowthNoteText = document.getElementById('overgrowth-note-text');
-const siteHeader = document.getElementById('site-header');
-const scrollHint = document.getElementById('scroll-hint');
-
-const textSpill = new TextSpillCanvas(spillCanvas, portfolioData.spillWords);
-const pageOvergrowth = new PageOvergrowth2D(overgrowthCanvas);
-const wiperAndLaser = new SciFiWiperAndLaser(wiperLaserCanvas);
-
-function clamp(v, min, max) {
-  return Math.max(min, Math.min(max, v));
+// =========================================================================
+// 4. NAVIGATION UNLOCK & MOBILE DRAWER
+// =========================================================================
+function showNavStatus(msg, durationMs = 3200) {
+  navStatusBar.textContent = msg;
+  navStatusBar.classList.add('is-visible');
+  clearTimeout(statusTimeout);
+  statusTimeout = setTimeout(() => {
+    navStatusBar.classList.remove('is-visible');
+  }, durationMs);
 }
 
-function lerp(a, b, t) {
-  return a + (b - a) * t;
+function syncMobileDrawerLinks() {
+  mobileDrawerLinks.innerHTML = siteNav.innerHTML;
+  mobileDrawerLinks.querySelectorAll('.nav-link').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      if (link.classList.contains('nav-locked')) {
+        e.preventDefault();
+        setMobileDrawer(false);
+        return;
+      }
+      setMobileDrawer(false);
+    });
+  });
 }
 
-function easeInOutCubic(x) {
-  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-}
-
-function easeOutBack(x) {
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-}
-
-// Viewport & state
-let vw = window.innerWidth;
-let vh = window.innerHeight;
-let baseRobotW = 500;
-let baseRobotH = 667;
-
-let scrollTarget = 0;
-let scrollSmooth = 0;
-let prevScrollSmooth = 0;
-
-let pointerX = vw * 0.5;
-let pointerY = vh * 0.5;
-let prevPointerX = pointerX;
-let prevPointerY = pointerY;
-let idleSeconds = 0;
-
-// Live robot transforms tracked for mouth spill & eye laser origin
-let robotCenterX = vw * 0.75;
-let robotCenterY = vh * 0.58;
-let robotScale = 1.0;
-let robotRotDeg = 0;
-
-// Laser aiming & firing recoil state
-let laserFlashTimer = 0;
-let laserAimPitch = 0;
-
-function updateLayoutMetrics() {
-  vw = window.innerWidth;
-  vh = window.innerHeight;
-  // 3:4 aspect ratio (768x1024 2D anime illustration)
-  baseRobotH = Math.min(vh * 0.90, 790);
-  baseRobotW = baseRobotH * 0.75;
-  if (vw < 900) {
-    baseRobotW = Math.min(vw * 0.72, 390);
-    baseRobotH = baseRobotW * (4 / 3);
+function setMobileDrawer(open) {
+  mobileNavBtn.setAttribute('aria-expanded', String(open));
+  mobileDrawer.hidden = !open;
+  mobileDrawer.setAttribute('aria-hidden', String(!open));
+  if (isPortfolioUnlocked) {
+    document.body.style.overflow = open ? 'hidden' : '';
   }
-  robotRig.style.setProperty('--robot-base-w', `${Math.round(baseRobotW)}px`);
-  pageOvergrowth.rebuildLayout();
 }
 
-let scrollRebuildTimer = null;
-function readScrollTarget() {
-  const span = Math.max(vh * 0.92, 500);
-  scrollTarget = clamp(window.scrollY / span, 0, 1);
-  siteHeader.classList.toggle('scrolled', window.scrollY > 30);
-  scrollHint.style.opacity = window.scrollY > 50 ? '0' : '1';
-
-  // Refresh element-attached leaf anchors after scrolling settles on Page 2
-  if (scrollRebuildTimer) clearTimeout(scrollRebuildTimer);
-  scrollRebuildTimer = setTimeout(() => {
-    if (scrollTarget >= 0.75) {
-      const prevWave = pageOvergrowth.waveProgress;
-      pageOvergrowth.rebuildLayout();
-      pageOvergrowth.waveProgress = prevWave;
-    }
-  }, 180);
-}
-
-window.addEventListener('resize', () => {
-  updateLayoutMetrics();
-  readScrollTarget();
+mobileNavBtn.addEventListener('click', () => {
+  const next = mobileNavBtn.getAttribute('aria-expanded') !== 'true';
+  syncMobileDrawerLinks();
+  setMobileDrawer(next);
 });
-window.addEventListener('scroll', readScrollTarget, { passive: true });
 
-// --- Custom Sci-Fi Circular Wiper removes leaves inside a round circle ---
-window.addEventListener(
-  'pointermove',
-  (e) => {
-    const dx = e.clientX - prevPointerX;
-    const dy = e.clientY - prevPointerY;
-    const dist = Math.hypot(dx, dy);
-    prevPointerX = e.clientX;
-    prevPointerY = e.clientY;
-    pointerX = e.clientX;
-    pointerY = e.clientY;
-
-    let wiped = 0;
-    if (dist > 0.8) {
-      idleSeconds = 0;
-      wiped = pageOvergrowth.clearCircle(
-        e.clientX,
-        e.clientY,
-        wiperAndLaser.wiperRadius,
-        'wipe',
-        clamp(dx / 16, -2.5, 2.5),
-        clamp(dy / 16, -2.5, 2.5)
-      );
+siteNav.querySelectorAll('.nav-link').forEach((link) => {
+  link.addEventListener('click', (e) => {
+    if (link.classList.contains('nav-locked')) {
+      e.preventDefault();
+      return;
     }
+    siteNav.querySelectorAll('.nav-link').forEach((n) => n.classList.remove('is-active'));
+    link.classList.add('is-active');
+  });
+});
 
-    wiperAndLaser.setPointer(e.clientX, e.clientY, wiped);
+function unlockPortfolioSections(reason = 'touch') {
+  if (isPortfolioUnlocked) return;
+  isPortfolioUnlocked = true;
+  clearTimeout(autoUnlockTimer);
+
+  document.documentElement.classList.remove('is-locked');
+  document.body.classList.remove('is-locked');
+
+  portfolioBody.hidden = false;
+  portfolioBody.setAttribute('data-unlocked', 'true');
+
+  const lockedLinks = Array.from(siteNav.querySelectorAll('.nav-link.nav-locked'));
+  lockedLinks.forEach((link, i) => {
+    setTimeout(() => {
+      link.classList.remove('nav-locked');
+      link.classList.add('just-unlocked');
+      link.removeAttribute('aria-disabled');
+      link.removeAttribute('tabindex');
+    }, i * 65);
+  });
+
+  syncMobileDrawerLinks();
+  setupScrollSpy();
+
+  if (reason === 'touch') {
+    showNavStatus('Portfolio unlocked — scroll down or click any tab anytime, or finish peeling for +100 pts!', 3800);
+  }
+}
+
+function setupScrollSpy() {
+  const sections = ['tangerina-stage', 'about', 'education', 'projects', 'research', 'websites', 'contact']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  const visibleRatios = new Map();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        visibleRatios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+      });
+      let bestId = null;
+      let bestRatio = 0;
+      sections.forEach((sec) => {
+        const r = visibleRatios.get(sec.id) || 0;
+        if (r > bestRatio) {
+          bestRatio = r;
+          bestId = sec.id;
+        }
+      });
+      if (!bestId) return;
+      const key = bestId === 'tangerina-stage' ? 'desk' : bestId;
+      siteNav.querySelectorAll('.nav-link').forEach((a) => {
+        a.classList.toggle('is-active', a.getAttribute('data-nav') === key);
+      });
+    },
+    { threshold: [0, 0.15, 0.35, 0.6], rootMargin: '-12% 0px -35% 0px' }
+  );
+
+  sections.forEach((sec) => observer.observe(sec));
+}
+
+function updateScoreDisplay(added = false) {
+  scoreValueEl.textContent = `${totalScore} PTS`;
+  tangerinaCountEl.textContent = `${peeledTangerinas} PEELED`;
+  footerScoreEl.textContent = `${totalScore} PTS · ${peeledTangerinas} ${
+    peeledTangerinas === 1 ? 'tangerina' : 'tangerinas'
+  } peeled`;
+
+  if (added) {
+    scoreReadout.classList.add('is-pulsing');
+    setTimeout(() => scoreReadout.classList.remove('is-pulsing'), 950);
+
+    scoreBurstEl.classList.remove('is-active');
+    void scoreBurstEl.offsetWidth;
+    scoreBurstEl.classList.add('is-active');
+  }
+}
+
+soundToggleBtn.addEventListener('click', () => {
+  const nextMuted = !soundFx.isMuted();
+  soundFx.setMuted(nextMuted);
+  soundToggleBtn.setAttribute('aria-pressed', String(nextMuted));
+  soundToggleBtn.setAttribute(
+    'aria-label',
+    nextMuted ? 'Unmute sound effects' : 'Mute sound effects'
+  );
+});
+
+// =========================================================================
+// 5. WATERFALL, ROBOT-MOUTH POPUP & INSTANT 2D TANGERINE GAME
+// =========================================================================
+const waterfall = new TangerinaWaterfall(document.getElementById('tangerina-waterfall-canvas'));
+
+let tangerinaGame = null;
+
+const robotPopup = new RobotMouthPopup({
+  overlayEl: document.getElementById('robot-popup-overlay'),
+  cardEl: document.getElementById('robot-popup-card'),
+  canvasEl: document.getElementById('robot-mouth-canvas'),
+  speechEl: document.getElementById('robot-speech-text'),
+  metaEl: document.getElementById('robot-meta'),
+  nextBtnEl: document.getElementById('next-tangerina-btn'),
+  exploreBtnEl: document.getElementById('explore-portfolio-btn'),
+  closeBtnEl: document.getElementById('popup-close-btn'),
+  waterfall,
+  onNext: () => {
+    tangerinaGame?.spawnTangerine(peeledTangerinas, true);
   },
-  { passive: true }
-);
-
-window.addEventListener('pointerleave', () => wiperAndLaser.hide());
-
-// --- Click Anywhere: Robot aims 2D head, shoots red laser & burns leaves in blast zone ---
-function getRobotEyeWorldPos() {
-  // Eye/visor sits at normalized (0.28, 0.23) of the 768x1024 2D robot rig
-  const localX = (0.28 - 0.5) * baseRobotW * robotScale;
-  const localY = (0.23 - 0.5) * baseRobotH * robotScale;
-  const rad = (robotRotDeg * Math.PI) / 180;
-  return {
-    x: robotCenterX + localX * Math.cos(rad) - localY * Math.sin(rad),
-    y: robotCenterY + localX * Math.sin(rad) + localY * Math.cos(rad),
-  };
-}
-
-window.addEventListener('pointerdown', (e) => {
-  // Let nav menu drawer clicks stay crisp without firing behind the open overlay
-  if (menuDrawer.classList.contains('open')) return;
-
-  const tx = e.clientX;
-  const ty = e.clientY;
-  const eye = getRobotEyeWorldPos();
-
-  // Aim 2D head vertically toward the clicked target!
-  const aimAngleRad = Math.atan2(ty - eye.y, eye.x - tx);
-  laserAimPitch = clamp((-aimAngleRad * 180) / Math.PI * 0.35, -16, 16);
-  laserFlashTimer = 0.36;
-
-  // Fire blazing 2D red laser from robot eye to clicked spot + burn leaves in 145px circle!
-  wiperAndLaser.fireLaser(eye.x, eye.y, tx, ty, 145);
-  pageOvergrowth.clearCircle(tx, ty, 145, 'burn');
+  onExplore: () => {
+    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+  },
 });
 
-updateLayoutMetrics();
-readScrollTarget();
-scrollSmooth = scrollTarget;
+tangerinaGame = new TangerineGame2D(tangerinaCanvas, {
+  onFirstTouch: () => {
+    // Touching anywhere on the tangerine immediately unlocks all tabs & scroll!
+    unlockPortfolioSections('touch');
+  },
+  onProgress: ({ ratio }) => {
+    deskProgressFill.style.width = `${Math.round(ratio * 100)}%`;
+  },
+  onComplete: () => {
+    const isFirstUnlock = !isPortfolioUnlocked;
+    totalScore += 100;
+    peeledTangerinas += 1;
 
-let lastFrame = performance.now();
-let elapsed = 0;
+    updateScoreDisplay(true);
+    unlockPortfolioSections('peel');
 
-function tick(now) {
-  requestAnimationFrame(tick);
-  const dt = Math.min((now - lastFrame) / 1000, 0.05);
-  lastFrame = now;
-  elapsed += dt;
-
-  prevScrollSmooth = scrollSmooth;
-  scrollSmooth = lerp(scrollSmooth, scrollTarget, 1 - Math.exp(-9.0 * dt));
-  const scrollDelta = scrollSmooth - prevScrollSmooth;
-  const scrollVel = Math.abs(scrollDelta) / Math.max(dt, 0.001);
-
-  const p = scrollSmooth;
-  const isMobile = vw < 900;
-
-  // --- Robot 2D Trajectory: Page 1 Hero -> Circular Arc -> Page 2 Bottom-Right Small Robot ---
-  const heroX = isMobile ? vw * 0.62 : vw * 0.755;
-  const heroY = isMobile ? vh * 0.64 : vh * 0.56;
-  const heroScale = 1.0;
-
-  const smallW = isMobile ? 128 : 196;
-  const cornerScale = smallW / baseRobotW;
-  const cornerX = vw - smallW * 0.52 - (isMobile ? 6 : 16);
-  const cornerY = vh - (smallW * (4 / 3)) * 0.46 - 10;
-
-  let x = heroX;
-  let y = heroY;
-  let scale = heroScale;
-  let rotDeg = 0;
-  let screamAmount = 0; // 0 = closed 2D face, 1 = wide-open fanged 2D mouth!
-
-  if (p < 0.76) {
-    const arcU = clamp((p - 0.02) / 0.74, 0, 1);
-    const sU = easeInOutCubic(arcU);
-
-    if (arcU > 0) {
-      const angle = lerp(Math.PI * 0.52, -Math.PI * 0.58, sU);
-      const radX = vw * (isMobile ? 0.24 : 0.22);
-      const radY = vh * 0.34;
-      const cx = lerp(heroX, cornerX - radX * 0.15, sU);
-      const cy = lerp(heroY + radY * 0.85, vh * 0.76, sU);
-
-      const enter = clamp(arcU / 0.12, 0, 1);
-      const dip = clamp((arcU - 0.78) / 0.22, 0, 1) * (vh * 0.36);
-
-      x = lerp(heroX, cx + Math.cos(angle) * radX, enter);
-      y = lerp(heroY, cy - Math.sin(angle) * radY, enter) + dip;
-      scale = lerp(heroScale, cornerScale * 0.92, sU);
-      rotDeg = Math.sin(sU * Math.PI) * -12;
-
-      // Unhinge into the ferocious wide-open fanged 2D mouth during circular scroll descent!
-      screamAmount = Math.sin(clamp(arcU / 0.92, 0, 1) * Math.PI);
-    }
-  } else {
-    const popU = clamp((p - 0.76) / 0.24, 0, 1);
-    const pop = easeOutBack(popU);
-
-    x = cornerX;
-    y = lerp(vh + baseRobotH * cornerScale * 0.65, cornerY, pop);
-    scale = lerp(cornerScale * 0.65, cornerScale, clamp(pop, 0, 1.08));
-    rotDeg = 0;
-    screamAmount = 0;
-  }
-
-  robotCenterX = x;
-  robotCenterY = y;
-  robotScale = scale;
-  robotRotDeg = rotDeg;
-
-  // Position entire 2D robot stage
-  const tx = x - baseRobotW * 0.5;
-  const ty = y - baseRobotH * 0.5;
-  robotStage.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotate(${rotDeg.toFixed(2)}deg)`;
-
-  // --- 2D Head Up-and-Down Motion + Screaming Open Mouth Swap + Laser Aim ---
-  if (laserFlashTimer > 0) {
-    laserFlashTimer = Math.max(0, laserFlashTimer - dt);
-  }
-  const laserPulse = laserFlashTimer > 0 ? Math.min(1, laserFlashTimer / 0.12) : 0;
-
-  // Continuous organic 2D up-and-down head nod + subtle vertical tracking toward mouse Y!
-  const normCursorY = (pointerY / Math.max(1, vh) - 0.5) * 2; // -1 (top) to +1 (bottom)
-  const bobWave = Math.sin(elapsed * 2.1); // smooth rhythmic 2D up/down head motion
-  const headBobY = bobWave * 7.5 + normCursorY * 5.0; // vertical translate in px
-  const basePitchDeg = bobWave * 4.8 - normCursorY * 6.5; // up/down tilt in degrees
-  const screamTiltDeg = screamAmount * 7.5; // tilts head back slightly as fanged jaw opens wide
-  const totalHeadPitch = lerp(basePitchDeg + screamTiltDeg, laserAimPitch, laserPulse);
-
-  robotHeadPivot.style.transform = `translate3d(0, ${headBobY.toFixed(2)}px, 0) rotate(${totalHeadPitch.toFixed(2)}deg)`;
-
-  // Clean crisp 2D cel-frame swap between closed mouth & ferocious wide-open fanged mouth!
-  const isMouthOpen = screamAmount > 0.16 || laserPulse > 0.25;
-  headOpenEl.style.opacity = isMouthOpen ? '1' : '0';
-  headClosedEl.style.opacity = isMouthOpen ? '0' : '1';
-
-  // Emit red & black text directly from the wide-open fanged 2D mouth while scrolling!
-  if (p > 0.03 && p < 0.76 && scrollVel > 0.014 && screamAmount > 0.16) {
-    const rad = (rotDeg * Math.PI) / 180;
-    const localMx = -0.28 * baseRobotW * scale;
-    const localMy = -0.10 * baseRobotH * scale;
-    const mouthX = x + localMx * Math.cos(rad) - localMy * Math.sin(rad);
-    const mouthY = y + localMx * Math.sin(rad) + localMy * Math.cos(rad);
-    textSpill.emit(mouthX, mouthY, clamp(scrollVel * 2.0, 0.35, 2.3), scrollDelta >= 0 ? 1 : -1);
-  }
-
-  // --- Full-Page Real-Textured Overgrowth starting from bottom-right ---
-  // Activates on Page 2 (slowly taking over the entire page from bottom-right outward!)
-  const isPageTwo = p >= 0.76;
-  if (isPageTwo) {
-    idleSeconds += dt;
-  } else {
-    idleSeconds = 0;
-  }
-
-  // Starts growing shortly after landing on Page 2 (and keeps creeping across the page!)
-  const shouldGrow = isPageTwo && idleSeconds > 0.9;
-  pageOvergrowth.updateAndRender(elapsed, dt, shouldGrow);
-
-  // Subtle compact status hint when overgrowth is spreading
-  const cov = pageOvergrowth.getCoveragePercent();
-  const showNote = isPageTwo && cov >= 4;
-  overgrowthNote.classList.toggle('visible', showNote);
-  if (showNote) {
-    overgrowthNoteText.textContent = `${cov}% OVERGROWN · WIPE / CLICK LASER`;
-  }
-
-  // Render big custom Sci-Fi Wiper cursor + active robot red laser beams!
-  wiperAndLaser.render(dt);
-}
-
-requestAnimationFrame(tick);
-
-// =========================================================
-// 3. MINIMAL OVERLAY MENU TOGGLE
-// =========================================================
-const menuBtn = document.getElementById('menu-btn');
-const menuDrawer = document.getElementById('menu-drawer');
-
-function setMenuOpen(open) {
-  menuBtn.setAttribute('aria-expanded', String(open));
-  menuDrawer.classList.toggle('open', open);
-  menuDrawer.setAttribute('aria-hidden', String(!open));
-  document.body.style.overflow = open ? 'hidden' : '';
-}
-
-menuBtn.addEventListener('click', () => {
-  setMenuOpen(menuBtn.getAttribute('aria-expanded') !== 'true');
+    robotPopup.show({
+      totalScore,
+      count: peeledTangerinas,
+      isFirstUnlock,
+    });
+  },
 });
 
-menuDrawer.querySelectorAll('a').forEach((a) => {
-  a.addEventListener('click', () => setMenuOpen(false));
-});
-
+// Keyboard accessibility (Space still peels smoothly without any visible text clutter!)
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') setMenuOpen(false);
+  if (e.code === 'Space' && !robotPopup.isOpen) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'A' || tag === 'BUTTON') return;
+    if (window.scrollY < window.innerHeight * 0.6) {
+      e.preventDefault();
+      tangerinaGame.peelNextStrandAnimated();
+    }
+  }
 });
+
+document.getElementById('back-to-desk-link').addEventListener('click', () => {
+  if (tangerinaGame.completedCurrent) {
+    tangerinaGame.spawnTangerine(peeledTangerinas, true);
+  }
+});
+
+syncMobileDrawerLinks();
