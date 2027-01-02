@@ -3,6 +3,7 @@ import { portfolioData } from './data/portfolio.js';
 import { TangerineGame2D } from './game/TangerineGame2D.js';
 import { RobotMouthPopup } from './components/RobotMouthPopup.js';
 import { TangerinaWaterfall } from './effects/TangerinaWaterfall.js';
+import { OrangeArcadeController } from './games/GameModalHost.js';
 import { soundFx } from './game/soundEffects.js';
 
 // =========================================================================
@@ -519,9 +520,29 @@ tangerinaGame = new TangerineGame2D(tangerinaCanvas, {
   },
 });
 
-// Keyboard accessibility (Space still peels smoothly without any visible text clutter!)
+// =========================================================================
+// 6. NEXT GAMES — 20 ORANGE-THEMED MINI-GAMES AT THE BOTTOM OF THE PAGE
+// =========================================================================
+const orangeArcade = new OrangeArcadeController({
+  shelfGridEl: document.getElementById('orange-games-grid'),
+  filterBarEl: document.getElementById('games-filter-bar'),
+  modalOverlayEl: document.getElementById('game-modal-overlay'),
+  modalTitleEl: document.getElementById('game-modal-title'),
+  modalScoreEl: document.getElementById('game-modal-score'),
+  modalStatusEl: document.getElementById('game-modal-status'),
+  modalControlsEl: document.getElementById('game-modal-controls'),
+  modalStageEl: document.getElementById('game-modal-stage'),
+  restartBtnEl: document.getElementById('game-restart-btn'),
+  closeBtnEl: document.getElementById('game-close-btn'),
+  onPointsEarned: (delta) => {
+    totalScore += delta;
+    updateScoreDisplay(false);
+  },
+});
+
+// Keyboard accessibility (Space still peels smoothly when no modal or mini-game is open!)
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !robotPopup.isOpen) {
+  if (e.code === 'Space' && !robotPopup.isOpen && !orangeArcade.activeGame) {
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'A' || tag === 'BUTTON') return;
     if (window.scrollY < window.innerHeight * 0.6) {

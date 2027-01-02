@@ -294,6 +294,29 @@
           </div>
         </section>
 
+        <!-- CHAPTER: NEXT GAMES (20 Orange-Themed Mini-Games at the very bottom!) -->
+        <section class="chapter chapter-next-games" id="next-games">
+          <div class="container">
+            <div class="next-games-head">
+              <div>
+                <h2 class="chapter-heading">Next Games</h2>
+                <p class="side-note">
+                  <strong>20 playable orange-themed mini-games</strong> tucked at the bottom of the grove — every point adds to your score up top.
+                </p>
+              </div>
+
+              <div class="games-filter-bar" id="games-filter-bar" role="group" aria-label="Filter games by category">
+                <button type="button" class="filter-pill is-active" data-game-filter="All" aria-pressed="true">All (20)</button>
+                <button type="button" class="filter-pill" data-game-filter="Arcade" aria-pressed="false">Arcade</button>
+                <button type="button" class="filter-pill" data-game-filter="Skill" aria-pressed="false">Skill</button>
+                <button type="button" class="filter-pill" data-game-filter="Puzzle" aria-pressed="false">Puzzle</button>
+              </div>
+            </div>
+
+            <div class="orange-games-grid" id="orange-games-grid"></div>
+          </div>
+        </section>
+
         <!-- Cozy Minimal Footer -->
         <footer class="site-footer">
           <div class="container footer-inner">
@@ -358,6 +381,41 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         ORANGE ARCADE MINI-GAME MODAL (Hosts all 20 playable games)
+    ==================================================================== -->
+    <div
+      class="game-modal-overlay"
+      id="game-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="game-modal-title"
+      aria-hidden="true"
+      hidden
+    >
+      <div class="game-modal-card">
+        <div class="game-modal-bar">
+          <div>
+            <h3 class="game-modal-title" id="game-modal-title">Game</h3>
+            <p class="game-modal-status" id="game-modal-status">Ready</p>
+          </div>
+          <div class="game-modal-right">
+            <span class="game-modal-score" id="game-modal-score">0 PTS</span>
+            <button type="button" class="game-ctrl-btn" id="game-restart-btn">Restart</button>
+            <button type="button" class="popup-close-btn game-close-inline" id="game-close-btn" aria-label="Close game">
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="game-modal-stage" id="game-modal-stage"></div>
+
+        <p class="game-modal-controls" id="game-modal-controls"></p>
       </div>
     </div>
 
